@@ -30,7 +30,7 @@ const bcrypt = require('bcrypt');
 //const saltRounds = 12;
 
 //const unusedVariable = 123;
-console.log(undeclaredVariable);
+//console.log(undeclaredVariable);
 
 
 function currentUser(req) {
@@ -38,7 +38,7 @@ function currentUser(req) {
   if (!t) return null;
   try {
     return jwt.verify(t, JWT_SECRET, { algorithms: ['HS256'] });
-  } catch (e) {
+  } catch  {
     return null;
   }
 }
@@ -60,13 +60,13 @@ app.post('/login', async(req, res) => {
      WHERE username = ?`).get(username);
   
   if (!row){
-    const exists = db.prepare('SELECT 1 FROM users WHERE username = ?').get(username);
+    //const exists = db.prepare('SELECT 1 FROM users WHERE username = ?').get(username);
     return res.redirect('/login?e=' + encodeURIComponent('No such user.'));
   }
   const passwordMatch =  await bcrypt.compare(password,row.password);
   
   if (!passwordMatch) {
-    const exists = db.prepare('SELECT 1 FROM users WHERE username = ?').get(username);
+    //const exists = db.prepare('SELECT 1 FROM users WHERE username = ?').get(username);
     return res.redirect('/login?e=' + encodeURIComponent('Wrong password.'));
   }
   const token = jwt.sign({ uid: row.id, name: row.name, role: row.role }, JWT_SECRET);
@@ -97,16 +97,38 @@ app.get('/receipt', (req, res) => {
 });
 
 app.get('/export', (req, res) => {
-  const month = req.query.month || '2026-09';
-  const out = `/tmp/expenses-${month}.csv`;
-  exec(`sqlite3 ${path.join(__dirname, 'expenses.db')} '.mode csv' '.once ${out}' 'SELECT * FROM claims'`,
-    () => res.download(out));
+  const u = currentUser(req);
+  if (!u) return res.redirect('/login');
+
+  const month = String(req.query.month || '2026-09');
+  if (!/^\d{4}-\d{2}$/.test(month)) {
+    return res.status(400).send('Invalid month format');
+  }
+
+  const out = path.join('/tmp', `expenses-${month}.csv`);
+  execFile(
+    'sqlite3',
+    [
+      path.join(__dirname, 'expenses.db'),
+      '.mode csv',
+      `.once ${out}`,
+      'SELECT * FROM claims',
+    ],
+    (err) => {
+      if (err) return res.status(500).send('Export failed');
+      res.download(out);
+    }
+  );
 });
 
 app.post('/profile', (req, res) => {
   const u = currentUser(req);
-  const fields = Object.keys(req.body).map((k) => `${k} = '${req.body[k]}'`).join(', ');
-  db.exec(`UPDATE users SET ${fields} WHERE id = ${u.uid}`);
+  if (!u) return res.redirect('/login');
+
+  const name = String(req.body.name || '').trim();
+  if (!name) return res.status(400).send('Name is required');
+
+  db.prepare('UPDATE users SET name = ? WHERE id = ?').run(name, u.uid);
   res.redirect('/');
 });
 

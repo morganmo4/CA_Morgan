@@ -105,35 +105,39 @@ app.get('/receipt', (req, res) => {
   const u = currentUser(req);
   if (!u) return res.redirect('/login');
 
-  const filename = typeof req.query.f === 'string' ? req.query.f : '';
-  if (!/^[a-zA-Z0-9._-]+$/.test(filename)) {
-    return res.status(400).send('Invalid filename');
-  }
-
+  const requested = typeof req.query.f === 'string' ? req.query.f : '';
   const receiptsDir = path.resolve(__dirname, 'receipts');
-  const filePath = path.resolve(receiptsDir, filename);
-  if (!filePath.startsWith(receiptsDir + path.sep)) {
-    return res.status(400).send('Invalid path');
+
+  let files = [];
+  try {
+    files = fs.readdirSync(receiptsDir);
+  } catch {
+    return res.status(404).send('Receipts directory not found');
   }
 
-  res.sendFile(filePath);
+  // Match against actual files on disk so no tainted user string touches path/sendFile
+  const safeFile = files.find((file) => file === requested);
+  if (!safeFile) {
+    return res.status(404).send('Receipt not found');
+  }
+
+  res.sendFile(safeFile, { root: receiptsDir });
 });
+
 
 app.get('/export', (req, res) => {
   const u = currentUser(req);
   if (!u) return res.redirect('/login');
 
-  const month = String(req.query.month || '2026-09');
-  if (!/^\d{4}-\d{2}$/.test(month)) {
+  const rawMonth = typeof req.query.month === 'string' ? req.query.month : '2026-09';
+  const match = /^(\d{4})-(\d{2})$/.exec(rawMonth);
+  if (!match) {
     return res.status(400).send('Invalid month format');
   }
 
-  //const out = path.join('/tmp', `expenses-${month}.csv`);
-  const baseDir = path.resolve('/tmp');
-  const out = path.resolve(baseDir, `expenses-${month}.csv`);
-  if (!out.startsWith(baseDir + path.sep)) {
-    return res.status(400).send('Invalid export path');
-  }
+  const cleanMonth = `${match[1]}-${match[2]}`;
+  const out = `/tmp/expenses-${cleanMonth}.csv`;
+
   execFile(
     'sqlite3',
     [
@@ -148,6 +152,7 @@ app.get('/export', (req, res) => {
     }
   );
 });
+
 
 app.post('/profile', (req, res) => {
   const u = currentUser(req);

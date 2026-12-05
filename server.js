@@ -15,7 +15,7 @@ const jwt = require('jsonwebtoken');
 const { execFile } = require('child_process');
 const path = require('path');
 const Database = require('better-sqlite3');
-
+const fs = require('fs');
 const app = express();
 const db = new Database(path.join(__dirname, 'expenses.db'));
 //const JWT_SECRET = 'meridian-dev-key';
@@ -108,7 +108,7 @@ app.get('/receipt', (req, res) => {
   const requested = typeof req.query.f === 'string' ? req.query.f : '';
   const receiptsDir = path.resolve(__dirname, 'receipts');
 
-  let files = [];
+  let files;
   try {
     files = fs.readdirSync(receiptsDir);
   } catch {

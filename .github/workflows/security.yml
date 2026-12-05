@@ -46,11 +46,9 @@ jobs:
 
       # 3. SAST — Semgrep CE (OWASP / Security Audit Rules)
       - name: Run Semgrep SAST
-        uses: returntocorp/semgrep-action@713efdd345f3035192eaa63f56867b88e7a24e37 # v1
-        with:
-          config: >-
-            p/security-audit
-            p/nodejs
+        run: |
+          pipx install semgrep
+          semgrep scan --error --config p/security-audit --config p/nodejs .
 
       # 4. SCA — Dependency Vulnerabilities & Registry Signatures
       - name: Run npm audit (High/Critical runtime dependencies)

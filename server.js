@@ -11,7 +11,7 @@
 const express = require('express');
 const cookieParser = require('cookie-parser');
 const jwt = require('jsonwebtoken');
-const crypto = require('crypto');
+//const crypto = require('crypto');
 const { exec } = require('child_process');
 const path = require('path');
 const Database = require('better-sqlite3');
@@ -27,9 +27,9 @@ app.use(express.json());
 app.use(cookieParser());
 
 const bcrypt = require('bcrypt');
-const saltRounds = 12;
+//const saltRounds = 12;
 
-const unusedVariable = 123;
+//const unusedVariable = 123;
 console.log(undeclaredVariable);
 
 

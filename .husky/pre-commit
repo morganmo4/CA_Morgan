@@ -1,4 +1,4 @@
 npx lint-staged
-gitleaks git --pre-commit --staged
+gitleaks git --pre-commit --staged --verbose
 
 

@@ -35,7 +35,7 @@ jobs:
       # 1. Secret Scanning (Gitleaks CLI - works free on private repos)
       - name: Install and run Gitleaks secret scan
         run: |
-          go install https://github.com
+          go install github.com/zricethezav/gitleaks/v8@v8.24.2
           $(go env GOPATH)/bin/gitleaks git --verbose --redact
 
       # 2. SAST — ESLint Security Rules

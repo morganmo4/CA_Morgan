@@ -1,6 +1,6 @@
 /* Create expenses.db with sample data. No real people, no real money. */
 const Database = require('better-sqlite3');
-const crypto = require('crypto');
+//const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const file = path.join(__dirname, 'expenses.db');

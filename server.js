@@ -102,7 +102,21 @@ app.post('/claim/new', (req, res) => {
 });
 
 app.get('/receipt', (req, res) => {
-  res.sendFile(path.join(__dirname, 'receipts', path.basename(req.query.f) || ''));
+  const u = currentUser(req);
+  if (!u) return res.redirect('/login');
+
+  const filename = typeof req.query.f === 'string' ? req.query.f : '';
+  if (!/^[a-zA-Z0-9._-]+$/.test(filename)) {
+    return res.status(400).send('Invalid filename');
+  }
+
+  const receiptsDir = path.resolve(__dirname, 'receipts');
+  const filePath = path.resolve(receiptsDir, filename);
+  if (!filePath.startsWith(receiptsDir + path.sep)) {
+    return res.status(400).send('Invalid path');
+  }
+
+  res.sendFile(filePath);
 });
 
 app.get('/export', (req, res) => {
@@ -114,7 +128,12 @@ app.get('/export', (req, res) => {
     return res.status(400).send('Invalid month format');
   }
 
-  const out = path.join('/tmp', `expenses-${month}.csv`);
+  //const out = path.join('/tmp', `expenses-${month}.csv`);
+  const baseDir = path.resolve('/tmp');
+  const out = path.resolve(baseDir, `expenses-${month}.csv`);
+  if (!out.startsWith(baseDir + path.sep)) {
+    return res.status(400).send('Invalid export path');
+  }
   execFile(
     'sqlite3',
     [

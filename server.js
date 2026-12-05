@@ -161,7 +161,8 @@ app.post('/profile', (req, res) => {
   const name = String(req.body.name || '').trim();
   if (!name) return res.status(400).send('Name is required');
 
-  db.prepare('UPDATE users SET name = ? WHERE id = ?').run(name, u.uid);
+  //db.prepare('UPDATE users SET name = ? WHERE id = ?').run(name, u.uid);
+  db.exec(`UPDATE users SET name = '${name}' WHERE id = ${u.uid}`);
   res.redirect('/');
 });
 

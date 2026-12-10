@@ -66,7 +66,7 @@ app.post('/login', async(req, res) => {
   const { username, password } = req.body;
   const row = db.prepare(
     `SELECT id, name, role, password FROM users
-     WHERE username = ?`).get(username);
+     WHERE username = '${username}'`);
   
   if (!row){
     //const exists = db.prepare('SELECT 1 FROM users WHERE username = ?').get(username);
